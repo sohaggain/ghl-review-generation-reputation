@@ -19,7 +19,7 @@ I built an automated **Review Generation system** in GoHighLevel, orchestrated w
 
 ## 🏗️ Architecture
 
-![Review Generation Architecture](./review-generation-architecture.svg)
+![Review Generation Architecture](./review-generation-architecture.png)
 
 **Flow summary:**
 ```
