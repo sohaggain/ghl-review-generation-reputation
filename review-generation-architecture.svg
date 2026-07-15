@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/>
+    </marker>
+    <style>
+      .trigger { fill: #EEF2FF; stroke: #4F46E5; stroke-width:2; }
+      .action { fill: #ECFDF5; stroke: #059669; stroke-width:2; }
+      .wait { fill: #FFF7ED; stroke: #EA580C; stroke-width:2; }
+      .decision { fill: #FEF2F2; stroke: #DC2626; stroke-width:2; }
+      .gateway { fill: #FDF4FF; stroke: #A21CAF; stroke-width:2.5; }
+      .end { fill: #F3F4F6; stroke: #6B7280; stroke-width:2; }
+      .label { font-size: 13px; fill: #111827; font-weight: 600; }
+      .sublabel { font-size: 10.5px; fill: #4B5563; }
+      .arrow { stroke: #4B5563; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="850" fill="#FFFFFF"/>
+  <text x="600" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">Review Generation & Reputation Management — Architecture</text>
+
+  <rect class="trigger" x="450" y="65" width="300" height="50" rx="10"/>
+  <text class="label" x="600" y="95" text-anchor="middle">Job Completed</text>
+
+  <path class="arrow" d="M600,115 L600,145"/>
+  <rect class="wait" x="450" y="145" width="300" height="45" rx="10"/>
+  <text class="label" x="600" y="172" text-anchor="middle">Wait 1-2 Hours</text>
+
+  <path class="arrow" d="M600,190 L600,220"/>
+  <rect class="action" x="450" y="220" width="300" height="50" rx="10"/>
+  <text class="label" x="600" y="245" text-anchor="middle">Send Review Request</text>
+  <text class="sublabel" x="600" y="261" text-anchor="middle">(Gateway page link, not direct review link)</text>
+
+  <path class="arrow" d="M600,270 L600,300"/>
+
+  <!-- Gateway page -->
+  <rect class="gateway" x="400" y="300" width="400" height="80" rx="10"/>
+  <text class="label" x="600" y="325" text-anchor="middle" fill="#A21CAF">Review Gateway Page</text>
+  <text class="sublabel" x="600" y="345" text-anchor="middle">"How was your experience?"</text>
+  <text class="sublabel" x="600" y="362" text-anchor="middle">😊 Great  |  😐 Could be better</text>
+
+  <!-- Happy branch -->
+  <line class="arrow" x1="470" y1="380" x2="220" y2="430" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="sublabel" x="330" y="410" text-anchor="middle">😊 Happy</text>
+  <rect class="end" x="80" y="430" width="300" height="55" rx="10"/>
+  <text class="label" x="230" y="453" text-anchor="middle" font-size="12">Redirect to Google/Facebook</text>
+  <text class="sublabel" x="230" y="470" text-anchor="middle">Public review submitted ✅</text>
+
+  <!-- Unhappy branch -->
+  <line class="arrow" x1="730" y1="380" x2="980" y2="430" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="sublabel" x="870" y="410" text-anchor="middle">😐 Unhappy</text>
+  <rect class="action" x="830" y="430" width="300" height="55" rx="10"/>
+  <text class="label" x="980" y="453" text-anchor="middle" font-size="12">Internal Feedback Form</text>
+  <text class="sublabel" x="980" y="470" text-anchor="middle">Private, not public</text>
+
+  <path class="arrow" d="M980,485 L980,515"/>
+  <rect class="action" x="830" y="515" width="300" height="65" rx="10"/>
+  <text class="label" x="980" y="538" text-anchor="middle" font-size="12">Notify Owner/Manager</text>
+  <text class="sublabel" x="980" y="555" text-anchor="middle">+ Create follow-up task</text>
+  <text class="sublabel" x="980" y="570" text-anchor="middle">Tag: negative-feedback-internal</text>
+
+  <!-- Non-responder path -->
+  <path class="arrow" d="M600,380 L600,600"/>
+  <text class="sublabel" x="650" y="500" text-anchor="middle" fill="#4B5563">no click within 3 days</text>
+  <rect class="wait" x="450" y="600" width="300" height="45" rx="10"/>
+  <text class="label" x="600" y="627" text-anchor="middle">Wait 3 Days</text>
+
+  <path class="arrow" d="M600,645 L600,675"/>
+  <polygon points="600,675 720,715 600,755 480,715" class="decision"/>
+  <text class="label" x="600" y="710" text-anchor="middle">Review</text>
+  <text class="label" x="600" y="726" text-anchor="middle">Submitted?</text>
+
+  <line class="arrow" x1="480" y1="715" x2="260" y2="715" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="sublabel" x="370" y="705" text-anchor="middle">No</text>
+  <rect class="action" x="80" y="690" width="180" height="50" rx="10"/>
+  <text class="label" x="170" y="712" text-anchor="middle" font-size="11">2nd Reminder SMS</text>
+  <text class="sublabel" x="170" y="728" text-anchor="middle">Gateway link again</text>
+
+  <line class="arrow" x1="720" y1="715" x2="940" y2="715" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="sublabel" x="830" y="705" text-anchor="middle">Yes</text>
+  <rect class="end" x="940" y="690" width="180" height="50" rx="10"/>
+  <text class="label" x="1030" y="717" text-anchor="middle" font-size="12">Done ✅</text>
+
+  <!-- Legend -->
+  <rect x="80" y="800" width="16" height="16" class="trigger"/>
+  <text x="102" y="813" class="sublabel">Trigger</text>
+  <rect x="180" y="800" width="16" height="16" class="action"/>
+  <text x="202" y="813" class="sublabel">Action</text>
+  <rect x="270" y="800" width="16" height="16" class="wait"/>
+  <text x="292" y="813" class="sublabel">Wait/Delay</text>
+  <rect x="380" y="800" width="16" height="16" class="decision"/>
+  <text x="402" y="813" class="sublabel">Decision</text>
+  <rect x="470" y="800" width="16" height="16" class="gateway"/>
+  <text x="492" y="813" class="sublabel">Gateway page</text>
+  <rect x="600" y="800" width="16" height="16" class="end"/>
+  <text x="622" y="813" class="sublabel">Outcome</text>
+</svg>

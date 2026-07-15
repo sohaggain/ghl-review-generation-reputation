@@ -1,0 +1,172 @@
+{
+  "name": "Review Generation & Reputation Management (GHL + n8n)",
+  "meta": {
+    "description": "Post-service review request automation with a gateway page that filters sentiment before it goes public: happy customers redirect to Google/Facebook review, unhappy customers submit private internal feedback instead, triggering an internal alert. Includes a 3-day non-responder follow-up. Portfolio demo — all credentials, phone numbers, and account IDs below are placeholders.",
+    "instanceId": "PORTFOLIO-DEMO-REVIEW-GENERATION"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghl-job-completed-webhook",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "node-1-webhook-trigger",
+      "name": "1. Job Completed (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 320],
+      "notes": "Triggered from GHL Workflow: Opportunity Stage = 'Job Completed'/'Won', or Appointment Status = 'Completed'."
+    },
+    {
+      "parameters": {
+        "functionCode": "const job = items[0].json;\nreturn [{\n  json: {\n    contact_id: job.contact_id || 'DEMO-CONTACT-ID',\n    first_name: job.first_name || 'Friend'\n  }\n}];"
+      },
+      "id": "node-2-normalize-data",
+      "name": "2. Normalize Contact Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [420, 320]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "hours"
+      },
+      "id": "node-3-wait-2hr",
+      "name": "3. Wait 1-2 Hours",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [640, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/conversations/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "type", "value": "SMS" },
+            { "name": "contactId", "value": "={{$json.contact_id}}" },
+            { "name": "message", "value": "Hi {{$json.first_name}}, thanks for choosing us! We'd love your feedback: [REVIEW_GATEWAY_LINK]" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-4-send-review-request",
+      "name": "4. Send Review Request (Gateway Link)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [860, 320],
+      "notes": "Gateway link points to a GHL Funnel page, NOT directly to Google/Facebook. See sub-flow below for gateway page logic."
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "days"
+      },
+      "id": "node-5-wait-3days",
+      "name": "5. Wait 3 Days",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [1080, 320]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://services.leadconnectorhq.com/contacts/={{$json.contact_id}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "node-6-check-review-status",
+      "name": "6. Check If Review Submitted (GHL API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1300, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.review_submitted}}",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "node-7-if-no-review",
+      "name": "7. IF No Review Yet",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1520, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/conversations/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "type", "value": "SMS" },
+            { "name": "contactId", "value": "={{$json.contact_id}}" },
+            { "name": "message", "value": "Hey {{$json.first_name}}, mind sharing a quick review? Means a lot to us: [REVIEW_GATEWAY_LINK]" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-8-followup-reminder",
+      "name": "8. Send 2nd Reminder SMS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1740, 320]
+    }
+  ],
+  "connections": {
+    "1. Job Completed (Webhook)": {
+      "main": [[{ "node": "2. Normalize Contact Data", "type": "main", "index": 0 }]]
+    },
+    "2. Normalize Contact Data": {
+      "main": [[{ "node": "3. Wait 1-2 Hours", "type": "main", "index": 0 }]]
+    },
+    "3. Wait 1-2 Hours": {
+      "main": [[{ "node": "4. Send Review Request (Gateway Link)", "type": "main", "index": 0 }]]
+    },
+    "4. Send Review Request (Gateway Link)": {
+      "main": [[{ "node": "5. Wait 3 Days", "type": "main", "index": 0 }]]
+    },
+    "5. Wait 3 Days": {
+      "main": [[{ "node": "6. Check If Review Submitted (GHL API)", "type": "main", "index": 0 }]]
+    },
+    "6. Check If Review Submitted (GHL API)": {
+      "main": [[{ "node": "7. IF No Review Yet", "type": "main", "index": 0 }]]
+    },
+    "7. IF No Review Yet": {
+      "main": [
+        [{ "node": "8. Send 2nd Reminder SMS", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": ["portfolio-demo", "ghl", "review-generation", "reputation-management"],
+  "sub_workflows": [
+    {
+      "name": "Review Gateway Page Logic",
+      "description": "GHL Funnel page (not n8n): asks 'How was your experience?' with two buttons. Happy (😊) redirects to Google/Facebook review link. Unhappy (😐) submits an internal-only feedback form instead of a public review."
+    },
+    {
+      "name": "Negative Feedback Handler",
+      "description": "Separate GHL workflow. Trigger: Internal Feedback Form Submitted. Sends internal notification to owner/manager, creates a follow-up task, and tags the contact 'negative-feedback-internal' — filters unhappy experiences before they become public reviews."
+    }
+  ]
+}
